@@ -1,0 +1,20 @@
+```html
+Smart Curriculum
+Smart Study Calendar
+
+Dashboard Reminders My Reports Logout
+{{ month_name }} {{ year }}
+View your activities by their deadlines.
+
+← Previous Today Next →
+{% for weekday in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+{{ weekday }}
+{% endfor %} {% for week in month_weeks %} {% for day in week %} {% if day == 0 %}
+{% else %}
+{{ day }} {% if day in events_by_day %} {% for activity in events_by_day[day] %}
+{{ activity.title }} {{ activity.subject_name or 'No subject' }} {{ activity.status }}
+{% endfor %} {% endif %}
+{% endif %} {% endfor %} {% endfor %}
+Only activities with a deadline are shown on the calendar.
+
+```
