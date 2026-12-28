@@ -1,0 +1,19 @@
+Smart Curriculum
+Student Profile
+
+My Profile
+{% with messages = get_flashed_messages() %} {% for message in messages %}
+{{ message }}
+
+{% endfor %} {% endwith %}
+Full Name 
+{{ user.name }}
+ Email 
+{{ user.email }}
+ Role 
+{{ user.role }}
+Change Password (Optional)
+Current Password 
+ New Password 
+ Update Profile Back to Dashboard
+Smart Curriculum Activity Management Application
