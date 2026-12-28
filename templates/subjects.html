@@ -1,0 +1,18 @@
+Smart Curriculum
+Subject Overview
+
+DashboardRemindersCalendarStudy PlannerReports
+My Subjects
+Subjects are automatically collected when you add activities.
+
+{% for subject in subjects %}
+{{ subject.subject_name }}
+{{ subject.activity_count }} activities
+
+{{ subject.completed_count or 0 }} completed
+
+{% else %}
+No subjects yet. Add an activity and enter its subject name.
+
+{% endfor %}
+Smart Curriculum · Activity Management System
