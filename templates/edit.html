@@ -1,0 +1,18 @@
+Smart Curriculum
+Update your learning activity
+
+DashboardRemindersCalendarReports
+Edit Activity
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}
+{{ message }}
+{% endfor %}{% endwith %}
+Activity title
+{{ activity.title }}
+Subject
+{{ activity.subject_name or '' }}
+Description
+{{ activity.description or '' }}
+Deadline
+dd-mm-yyyy
+Save ChangesCancel
+Smart Curriculum · Activity Management System
