@@ -1,0 +1,23 @@
+Smart Curriculum
+Weekly Study Planner
+
+DashboardRemindersCalendarMy SubjectsReports
+Pending Study Plan
+Your unfinished activities, ordered by deadline and priority.
+
+{% for task in tasks %}
+{{ task.title }}
+{{ task.priority or 'Medium' }} priority
+Subject: {{ task.subject_name or 'N/A' }}
+
+Deadline: {{ task.due_date or 'Not set' }}
+
+{% if task.description %}
+{{ task.description }}
+
+{% endif %}Edit plan
+{% else %}
+Great work! No pending activities.
+
+{% endfor %}
+Smart Curriculum · Activity Management System
