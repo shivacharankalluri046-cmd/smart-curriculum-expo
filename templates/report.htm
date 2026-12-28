@@ -1,0 +1,26 @@
+Smart Curriculum
+Activity Report
+
+Back to Dashboard
+Download / Print PDF
+My Learning Report
+Total Activities
+{{ total }}
+
+Completed
+{{ completed }}
+
+Pending
+{{ pending }}
+
+Progress
+{{ progress }}%
+
+Activity Details
+{% if activities %} {% for activity in activities %} {% endfor %}
+Title	Subject	Deadline	Status
+{{ activity.title }}	{{ activity.subject_name or 'N/A' }}	{{ activity.due_date or 'Not Set' }}	{{ activity.status }}
+{% else %}
+No activities to report yet.
+
+{% endif %}
