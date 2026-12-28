@@ -1,0 +1,41 @@
+Smart Curriculum
+Study Reminders
+
+Dashboard Reminders Study Calendar Study Planner My Subjects Reports
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}
+{{ message }}
+{% endfor %}{% endwith %}
+Your Deadline Alerts
+Check overdue work, today's deadlines and activities due in the next seven days.
+
+Overdue
+{{ overdue_count }}
+
+Due Today
+{{ due_today_count }}
+
+Next 7 Days
+{{ upcoming_count }}
+
+Reminder List
+{% for item in reminders %}
+{{ item.title }}
+{{ item.reminder_type }}
+Alert: {{ item.reminder_message }}
+
+Subject: {{ item.subject_name or 'N/A' }}
+
+Deadline: {{ item.due_date }}
+
+Priority: {{ item.priority or 'Medium' }}
+
+{% if item.description %}
+{{ item.description }}
+
+{% endif %}
+Edit activity
+{% else %}
+No pending activities with deadlines. Add a deadline to an activity to see a reminder here.
+
+{% endfor %}
+Smart Curriculum · Activity Management System
