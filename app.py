@@ -68,13 +68,15 @@ def protect_post_requests():
             abort(400, description="Invalid or missing CSRF token.")
 
 
-# DATABASE CONNECTION
+# DATABASE CONNECTION - LOCAL AND CLOUD MYSQL
 def get_db_connection():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST", "127.0.0.1"),
+        port=int(os.getenv("DB_PORT", "3306")),
         user=os.getenv("DB_USER", "root"),
         password=os.getenv("DB_PASSWORD", ""),
-        database=os.getenv("DB_NAME", "smart_curriculum")
+        database=os.getenv("DB_NAME", "smart_curriculum"),
+        connection_timeout=15
     )
 
 
