@@ -5,7 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Activity - Smart Curriculum</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
     <style>
         .edit-container {
             max-width: 700px;
@@ -15,15 +17,18 @@
             border-radius: 14px;
             box-shadow: 0 4px 18px rgba(0,0,0,0.08);
         }
+
         .edit-container h2 {
             margin-bottom: 22px;
             color: #333;
         }
+
         .edit-container label {
             display: block;
             margin: 15px 0 7px;
             font-weight: 600;
         }
+
         .edit-container input,
         .edit-container textarea,
         .edit-container select {
@@ -33,14 +38,17 @@
             border-radius: 7px;
             box-sizing: border-box;
         }
+
         .edit-container textarea {
             min-height: 110px;
         }
+
         .edit-buttons {
             display: flex;
             gap: 12px;
             margin-top: 22px;
         }
+
         .edit-buttons button,
         .edit-buttons a {
             padding: 11px 20px;
@@ -49,16 +57,19 @@
             text-decoration: none;
             cursor: pointer;
         }
+
         .save-btn {
             background: #5b4bdb;
             color: white;
         }
+
         .cancel-btn {
             background: #e5e7eb;
             color: #333;
         }
     </style>
 </head>
+
 <body>
 
 <header class="header">
@@ -83,7 +94,7 @@
         {% endfor %}
     {% endwith %}
 
-    <form method="POST" action="{{ url_for('edit', id=activity.id) }}">
+    <form method="POST" action="{{ url_for('edit_activity', id=activity.id) }}">
 
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
@@ -121,9 +132,19 @@
 
         <label for="priority">Priority</label>
         <select id="priority" name="priority">
-            <option value="Medium" {% if activity.priority == 'Medium' %}selected{% endif %}>Medium</option>
-            <option value="High" {% if activity.priority == 'High' %}selected{% endif %}>High</option>
-            <option value="Low" {% if activity.priority == 'Low' %}selected{% endif %}>Low</option>
+
+            <option value="Medium" {% if activity.priority == 'Medium' %}selected{% endif %}>
+                Medium
+            </option>
+
+            <option value="High" {% if activity.priority == 'High' %}selected{% endif %}>
+                High
+            </option>
+
+            <option value="Low" {% if activity.priority == 'Low' %}selected{% endif %}>
+                Low
+            </option>
+
         </select>
 
         <div class="edit-buttons">
