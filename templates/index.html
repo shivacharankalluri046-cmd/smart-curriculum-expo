@@ -1,70 +1,245 @@
-Smart Curriculum
-Welcome back, {{ session.get('user_name', 'Student') }}!
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Curriculum | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .dashboard-page { max-width: 1180px; margin: 0 auto; padding: 28px 20px 42px; }
+        .dashboard-top { display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:22px; }
+        .dashboard-top h1 { margin:0 0 6px; font-size:clamp(25px, 4vw, 34px); }
+        .dashboard-top p { margin:0; opacity:.78; }
+        .dashboard-nav { display:flex; flex-wrap:wrap; gap:9px; align-items:center; }
+        .dashboard-nav a, .dashboard-nav button { display:inline-block; border:0; border-radius:9px; padding:9px 12px; background:#f0edff; color:#4b3294; text-decoration:none; font:inherit; font-size:14px; cursor:pointer; }
+        .dashboard-nav a.active { background:#6546c7; color:white; }
+        .dashboard-nav form { margin:0; }
+        .dashboard-nav button { background:#fff0f0; color:#a33; }
+        .dashboard-alert { margin:14px 0; padding:13px 16px; border-radius:10px; background:#fff4df; color:#795000; border:1px solid #f2d69b; }
+        .flash-message { margin:10px 0; padding:12px 15px; border-radius:9px; background:#edf8ef; color:#236b35; }
+        .flash-message.error { background:#fff0f0; color:#a12b2b; }
+        .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:14px; margin:22px 0; }
+        .stat-card { background:#fff; border:1px solid #ece8f7; border-radius:14px; padding:18px; box-shadow:0 5px 18px rgba(45,30,90,.06); }
+        .stat-card span { display:block; color:#686477; font-size:13px; margin-bottom:8px; }
+        .stat-card strong { font-size:28px; color:#35246f; }
+        .progress-track { height:9px; background:#eeeaf8; border-radius:99px; overflow:hidden; margin:12px 0 8px; }
+        .progress-fill { height:100%; background:linear-gradient(90deg,#7656dc,#a58cf0); border-radius:99px; }
+        .panel { margin:20px 0; }
+        .panel-heading { margin:0 0 6px; color:#33245f; }
+        .panel-subtitle { margin:0 0 18px; color:#777; }
+        .activity-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+        .field { display:flex; flex-direction:column; gap:7px; }
+        .field.full { grid-column:1/-1; }
+        .field label { font-weight:600; color:#443a5c; font-size:14px; }
+        .field input, .field textarea, .field select, .filter-form input, .filter-form select { width:100%; box-sizing:border-box; border:1px solid #dcd6eb; border-radius:9px; padding:11px 12px; font:inherit; background:#fff; color:#302a3d; }
+        .field textarea { min-height:88px; resize:vertical; }
+        .primary-button { border:0; border-radius:9px; background:#6546c7; color:#fff; padding:11px 17px; font:inherit; font-weight:600; cursor:pointer; }
+        .filter-form { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px; }
+        .filter-form input { flex:1 1 220px; }
+        .filter-form select { flex:0 1 170px; }
+        .filter-form button, .filter-form a { border:0; border-radius:9px; padding:10px 14px; text-decoration:none; font:inherit; cursor:pointer; }
+        .filter-form button { background:#6546c7; color:#fff; }
+        .filter-form a { background:#f0eef5; color:#514866; }
+        .activity-list { display:grid; gap:13px; }
+        .activity-card { background:#fff; border:1px solid #ebe7f4; border-radius:13px; padding:16px; box-shadow:0 4px 14px rgba(45,30,90,.045); }
+        .activity-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+        .activity-card h3 { margin:0 0 8px; color:#33245f; }
+        .activity-meta { display:flex; flex-wrap:wrap; gap:8px 16px; color:#686477; font-size:13px; }
+        .activity-description { margin:12px 0 0; color:#5d5869; white-space:pre-wrap; }
+        .status-pill { display:inline-block; padding:5px 9px; border-radius:99px; font-size:12px; font-weight:700; background:#fff2d8; color:#805500; }
+        .status-pill.completed { background:#e7f7eb; color:#23723a; }
+        .priority { display:inline-block; border-radius:99px; padding:4px 9px; font-size:12px; font-weight:700; }
+        .priority.High { background:#ffe7e7; color:#a32c2c; }
+        .priority.Medium { background:#fff2d8; color:#805500; }
+        .priority.Low { background:#e8f1ff; color:#315f9f; }
+        .activity-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+        .activity-actions a, .activity-actions button { border:0; border-radius:8px; padding:8px 11px; font:inherit; font-size:13px; text-decoration:none; cursor:pointer; }
+        .edit-action { background:#eeeaff; color:#5136a0; }
+        .complete-action { background:#e8f7eb; color:#236b35; }
+        .delete-action { background:#fff0f0; color:#a12b2b; }
+        .activity-actions form { margin:0; }
+        .empty-state { text-align:center; padding:28px 16px; color:#777; background:#faf9fd; border:1px dashed #d9d2e8; border-radius:12px; }
+        .dashboard-footer { text-align:center; color:#827d8d; font-size:13px; padding:22px 10px 4px; }
+        @media (max-width:650px) {
+            .dashboard-page { padding:20px 13px 30px; }
+            .activity-form-grid { grid-template-columns:1fr; }
+            .field.full { grid-column:auto; }
+            .dashboard-nav a, .dashboard-nav button { padding:8px 10px; font-size:13px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="welcome">
+                <h2>Smart Curriculum</h2>
+                <p>Welcome back, {{ session.get('user_name', 'Student') }}!</p>
+            </div>
+            <nav class="dashboard-nav" aria-label="Main navigation">
+                <a class="active" href="{{ url_for('home') }}">Dashboard</a>
+                <a href="{{ url_for('reminders') }}">Reminders</a>
+                <a href="{{ url_for('study_calendar') }}">Study Calendar</a>
+                <a href="{{ url_for('subjects') }}">My Subjects</a>
+                <a href="{{ url_for('study_planner') }}">Study Planner</a>
+                <a href="{{ url_for('report') }}">Reports</a>
+                <a href="{{ url_for('profile') }}">Profile</a>
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit">Logout</button>
+                </form>
+            </nav>
+        </div>
+    </header>
 
-Dashboard Reminders Study Calendar My Subjects Study Planner Reports Profile Logout
-{% with messages = get_flashed_messages(with_categories=true) %} {% for category, message in messages %}
-{{ message }}
-{% endfor %} {% endwith %} {% if overdue_activities or due_today %}
-Deadline reminder: {% if overdue_activities %}You have {{ overdue_activities }} overdue activity/activities. {% endif %} {% if due_today %}{{ due_today }} activity/activities are due today.{% endif %}
-{% endif %}
-Dashboard Overview
-Plan your learning, track deadlines and stay on top of your work.
+    <main class="dashboard-page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
 
-Total Activities
-{{ total_activities }}
+        {% if overdue_activities or due_today %}
+            <div class="dashboard-alert">
+                <strong>Deadline reminder:</strong>
+                {% if overdue_activities %}
+                    You have {{ overdue_activities }} overdue activity/activities.
+                {% endif %}
+                {% if due_today %}
+                    {{ due_today }} activity/activities are due today.
+                {% endif %}
+            </div>
+        {% endif %}
 
-Completed
-{{ completed_activities }}
+        <section class="dashboard-top">
+            <div>
+                <h1>Dashboard Overview</h1>
+                <p>Plan your learning, track deadlines and stay on top of your work.</p>
+            </div>
+        </section>
 
-Pending
-{{ pending_activities }}
+        <section class="stat-grid" aria-label="Activity summary">
+            <div class="stat-card">
+                <span>Total Activities</span>
+                <strong>{{ total_activities }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Completed</span>
+                <strong>{{ completed_activities }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Pending</span>
+                <strong>{{ pending_activities }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Overdue</span>
+                <strong>{{ overdue_activities }}</strong>
+            </div>
+            <div class="stat-card">
+                <span>Overall Progress</span>
+                <strong>{{ progress }}%</strong>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: {{ progress }}%;"></div>
+                </div>
+                <small>{{ completed_activities }} of {{ total_activities }} activities completed</small>
+            </div>
+        </section>
 
-Overdue
-{{ overdue_activities }}
+        <section class="panel">
+            <h2 class="panel-heading">Add New Activity</h2>
+            <p class="panel-subtitle">Create a learning task and set a deadline.</p>
+            <form action="{{ url_for('add_activity') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="activity-form-grid">
+                    <div class="field">
+                        <label for="activity-title">Activity title</label>
+                        <input id="activity-title" type="text" name="title" placeholder="e.g. Complete Python assignment" required>
+                    </div>
+                    <div class="field">
+                        <label for="activity-subject">Subject</label>
+                        <input id="activity-subject" type="text" name="subject" placeholder="e.g. Computer Science" required>
+                    </div>
+                    <div class="field full">
+                        <label for="activity-description">Description</label>
+                        <textarea id="activity-description" name="description" placeholder="Add details or learning goals..."></textarea>
+                    </div>
+                    <div class="field">
+                        <label for="activity-deadline">Deadline</label>
+                        <input id="activity-deadline" type="date" name="deadline">
+                    </div>
+                    <div class="field">
+                        <label for="activity-priority">Priority</label>
+                        <select id="activity-priority" name="priority">
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div class="field full">
+                        <button class="primary-button" type="submit">＋ Add Activity</button>
+                    </div>
+                </div>
+            </form>
+        </section>
 
-Overall Progress
-{{ progress }}%
-{{ completed_activities }} of {{ total_activities }} activities completed · {{ due_today }} due today · {{ upcoming_activities }} upcoming
+        <section class="panel">
+            <h2 class="panel-heading">Your Activities</h2>
+            <p class="panel-subtitle">Search and filter your learning tasks.</p>
 
-Add New Activity
-Activity title 
-e.g. Complete Python assignment
-Subject 
-e.g. Computer Science
-Description 
-Add details or learning goals...
+            <form class="filter-form" action="{{ url_for('home') }}" method="GET">
+                <input type="search" name="q" value="{{ search }}" placeholder="Search activities...">
+                <select name="status" aria-label="Filter by status">
+                    <option value="" {% if not status_filter %}selected{% endif %}>All statuses</option>
+                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                </select>
+                <button type="submit">Apply</button>
+                <a href="{{ url_for('home') }}">Clear</a>
+            </form>
 
-Deadline 
-dd-mm-yyyy
-Priority 
-Medium
-＋ Add Activity
-Your Activities
-Search and filter your learning tasks.
+            <div class="activity-list">
+                {% for activity in activities %}
+                    <article class="activity-card">
+                        <div class="activity-card-top">
+                            <div>
+                                <h3>{{ activity.title }}</h3>
+                                <div class="activity-meta">
+                                    <span>Subject: {{ activity.subject_name or 'N/A' }}</span>
+                                    <span>Deadline: {{ activity.due_date or 'Not set' }}</span>
+                                    <span>Priority: <span class="priority {{ activity.priority or 'Medium' }}">{{ activity.priority or 'Medium' }}</span></span>
+                                </div>
+                            </div>
+                            <span class="status-pill {% if activity.status == 'Completed' %}completed{% endif %}">{{ activity.status }}</span>
+                        </div>
 
-{{ search }}
- 
-All statuses
- Apply Clear
-{% for activity in activities %}
-{{ activity.title }}
-{{ activity.status }}
-Subject: {{ activity.subject_name or 'N/A' }}
+                        {% if activity.description %}
+                            <p class="activity-description">{{ activity.description }}</p>
+                        {% endif %}
 
-Deadline: {{ activity.due_date or 'Not set' }}
+                        <div class="activity-actions">
+                            <a class="edit-action" href="{{ url_for('edit_activity', id=activity.id) }}">Edit</a>
+                            {% if activity.status != 'Completed' %}
+                                <form action="{{ url_for('complete_activity', id=activity.id) }}" method="POST">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="complete-action" type="submit">Mark complete</button>
+                                </form>
+                            {% endif %}
+                            <form action="{{ url_for('delete_activity', id=activity.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this activity?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button class="delete-action" type="submit">Delete</button>
+                            </form>
+                        </div>
+                    </article>
+                {% else %}
+                    <div class="empty-state">
+                        No matching activities. Add a new activity or clear your filters.
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
 
-Priority: {{ activity.priority or 'Medium' }}
-
-{% if activity.description %}
-{{ activity.description }}
-
-{% endif %}
-Edit {% if activity.status != 'Completed' %}
-Mark complete
-{% endif %}
-Delete
-{% else %}
-No matching activities. Add a new activity or clear your filters.
-
-{% endfor %}
-Smart Curriculum · Activity Management System
+        <footer class="dashboard-footer">
+            Smart Curriculum · Activity Management System
+        </footer>
+    </main>
+</body>
+</html>
