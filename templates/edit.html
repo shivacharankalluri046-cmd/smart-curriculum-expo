@@ -1,18 +1,143 @@
-Smart Curriculum
-Update your learning activity
 
-DashboardRemindersCalendarReports
-Edit Activity
-{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}
-{{ message }}
-{% endfor %}{% endwith %}
-Activity title
-{{ activity.title }}
-Subject
-{{ activity.subject_name or '' }}
-Description
-{{ activity.description or '' }}
-Deadline
-dd-mm-yyyy
-Save ChangesCancel
-Smart Curriculum · Activity Management System
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Activity - Smart Curriculum</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .edit-container {
+            max-width: 700px;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+        .edit-container h2 {
+            margin-bottom: 22px;
+            color: #333;
+        }
+        .edit-container label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: 600;
+        }
+        .edit-container input,
+        .edit-container textarea,
+        .edit-container select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+        .edit-container textarea {
+            min-height: 110px;
+        }
+        .edit-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 22px;
+        }
+        .edit-buttons button,
+        .edit-buttons a {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .save-btn {
+            background: #5b4bdb;
+            color: white;
+        }
+        .cancel-btn {
+            background: #e5e7eb;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <h1>Smart Curriculum</h1>
+    <p>Update your learning activity</p>
+</header>
+
+<nav>
+    <a href="{{ url_for('home') }}">Dashboard</a>
+    <a href="{{ url_for('reminders') }}">Reminders</a>
+    <a href="{{ url_for('study_calendar') }}">Calendar</a>
+    <a href="{{ url_for('report') }}">Reports</a>
+</nav>
+
+<main class="edit-container">
+
+    <h2>Edit Activity</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('edit', id=activity.id) }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label for="title">Activity title</label>
+        <input
+            type="text"
+            id="title"
+            name="title"
+            value="{{ activity.title }}"
+            required
+        >
+
+        <label for="subject">Subject</label>
+        <input
+            type="text"
+            id="subject"
+            name="subject"
+            value="{{ activity.subject_name or '' }}"
+            required
+        >
+
+        <label for="description">Description</label>
+        <textarea
+            id="description"
+            name="description"
+        >{{ activity.description or '' }}</textarea>
+
+        <label for="deadline">Deadline</label>
+        <input
+            type="date"
+            id="deadline"
+            name="deadline"
+            value="{{ activity.due_date.strftime('%Y-%m-%d') if activity.due_date else '' }}"
+        >
+
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+            <option value="Medium" {% if activity.priority == 'Medium' %}selected{% endif %}>Medium</option>
+            <option value="High" {% if activity.priority == 'High' %}selected{% endif %}>High</option>
+            <option value="Low" {% if activity.priority == 'Low' %}selected{% endif %}>Low</option>
+        </select>
+
+        <div class="edit-buttons">
+            <button type="submit" class="save-btn">Save Changes</button>
+            <a href="{{ url_for('home') }}" class="cancel-btn">Cancel</a>
+        </div>
+
+    </form>
+
+</main>
+
+<footer>
+    <p>Smart Curriculum · Activity Management System</p>
+</footer>
+
+</body>
+</html>
