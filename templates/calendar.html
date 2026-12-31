@@ -1,20 +1,178 @@
-```html
-Smart Curriculum
-Smart Study Calendar
 
-Dashboard Reminders My Reports Logout
-{{ month_name }} {{ year }}
-View your activities by their deadlines.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Calendar | Smart Curriculum</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .calendar-container {
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        .calendar-heading {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .calendar-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .calendar-navigation a {
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .weekday {
+            text-align: center;
+            font-weight: bold;
+            padding: 12px 4px;
+            background: #2563eb;
+            color: white;
+            border-radius: 7px;
+        }
+        .calendar-day {
+            min-height: 115px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 8px;
+            overflow-wrap: anywhere;
+        }
+        .empty-day {
+            background: #f3f4f6;
+            min-height: 115px;
+            border-radius: 8px;
+        }
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .activity-event {
+            background: #eff6ff;
+            border-left: 3px solid #2563eb;
+            border-radius: 5px;
+            padding: 6px;
+            margin: 5px 0;
+            font-size: 12px;
+        }
+        .activity-event strong {
+            display: block;
+        }
+        .calendar-note {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eff6ff;
+            border-radius: 8px;
+        }
+        @media (max-width: 650px) {
+            .calendar-grid {
+                gap: 3px;
+            }
+            .calendar-day, .empty-day {
+                min-height: 85px;
+                padding: 4px;
+            }
+            .weekday {
+                font-size: 12px;
+                padding: 8px 2px;
+            }
+            .activity-event {
+                font-size: 10px;
+                padding: 3px;
+            }
+        }
+    </style>
+</head>
+<body>
 
-← Previous Today Next →
-{% for weekday in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
-{{ weekday }}
-{% endfor %} {% for week in month_weeks %} {% for day in week %} {% if day == 0 %}
-{% else %}
-{{ day }} {% if day in events_by_day %} {% for activity in events_by_day[day] %}
-{{ activity.title }} {{ activity.subject_name or 'No subject' }} {{ activity.status }}
-{% endfor %} {% endif %}
-{% endif %} {% endfor %} {% endfor %}
-Only activities with a deadline are shown on the calendar.
+<header>
+    <h1>Smart Curriculum</h1>
+    <p>Smart Study Calendar</p>
 
-```
+    <nav>
+        <a href="{{ url_for('home') }}">Dashboard</a>
+        <a href="{{ url_for('reminders') }}">Reminders</a>
+        <a href="{{ url_for('study_calendar') }}">Study Calendar</a>
+        <a href="{{ url_for('study_planner') }}">Study Planner</a>
+        <a href="{{ url_for('report') }}">My Reports</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+
+        <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">Logout</button>
+        </form>
+    </nav>
+</header>
+
+<main class="calendar-container">
+
+    <div class="calendar-heading">
+        <h2>{{ month_name }} {{ year }}</h2>
+        <p>View your activities by their deadlines.</p>
+    </div>
+
+    <div class="calendar-navigation">
+        <a href="{{ url_for('study_calendar', year=prev_year, month=prev_month) }}">← Previous</a>
+        <a href="{{ url_for('study_calendar') }}">Today</a>
+        <a href="{{ url_for('study_calendar', year=next_year, month=next_month) }}">Next →</a>
+    </div>
+
+    <section class="calendar-grid">
+
+        {% for weekday in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+            <div class="weekday">{{ weekday }}</div>
+        {% endfor %}
+
+        {% for week in month_weeks %}
+            {% for day in week %}
+
+                {% if day == 0 %}
+                    <div class="empty-day"></div>
+                {% else %}
+                    <div class="calendar-day">
+                        <div class="day-number">{{ day }}</div>
+
+                        {% if day in events_by_day %}
+                            {% for activity in events_by_day[day] %}
+                                <div class="activity-event">
+                                    <strong>{{ activity.title }}</strong>
+                                    <span>{{ activity.subject_name or 'No subject' }}</span>
+                                    <br>
+                                    <span>{{ activity.status }}</span>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            {% endfor %}
+        {% endfor %}
+
+    </section>
+
+    <div class="calendar-note">
+        Only activities with a deadline are shown on the calendar.
+    </div>
+
+</main>
+
+<footer style="text-align:center; padding:20px;">
+    Smart Curriculum · Activity Management System
+</footer>
+
+</body>
+</html>
